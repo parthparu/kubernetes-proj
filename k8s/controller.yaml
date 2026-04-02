@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: controller
+  namespace: self-healing-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: controller
+  template:
+    metadata:
+      labels:
+        app: controller
+    spec:
+      serviceAccountName: controller-sa
+      containers:
+        - name: controller
+          image: dc-controller:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5002
+          env:
+            - name: ORCHESTRATOR
+              value: kubernetes
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_DEPLOYMENT
+              value: service
+            - name: SERVICE_NAME
+              value: service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: controller
+  namespace: self-healing-demo
+spec:
+  selector:
+    app: controller
+  ports:
+    - port: 5002
+      targetPort: 5002

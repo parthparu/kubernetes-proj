@@ -1,0 +1,21 @@
+services:
+  service:
+    build: ./service
+    container_name: service_container
+
+  detector:
+    build: ./analyzer
+    container_name: detector
+
+  controller:
+    build: ./controller
+    container_name: controller
+    ports:
+      - "8000:5002"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  telemetry:
+    build: ./telemetry
+    container_name: telemetry
+    
